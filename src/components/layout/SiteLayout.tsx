@@ -4,7 +4,7 @@ import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 import { profile } from '../../data/profile'
 
-const navItems = [{ to: '/#work', label: 'Work' }, { to: '/#experience', label: 'Experience' }, { to: '/#about', label: 'About' }, { to: '/#contact', label: 'Contact' }]
+const navItems = [{ to: '/#selected-work-grid', label: 'Selected Work' }, { to: '/#experience', label: 'Experience' }, { to: '/#about', label: 'About' }, { to: '/#contact', label: 'Contact' }]
 
 export function SiteLayout({ children }: PropsWithChildren) {
   const location = useLocation()

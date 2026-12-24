@@ -14,6 +14,8 @@ const ORBIT_START = .59
 const ORBIT_END = .825
 const ARCHIVE_START = .855
 const REVEAL_SLICE = (REVEAL_END - REVEAL_START) / projects.length
+const PROJECT_CENTER = (projects.length - 1) / 2
+const ORBIT_ANGLE_STEP = 360 / projects.length
 
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value))
 const mix = (from: number, to: number, progress: number) => from + (to - from) * progress
@@ -33,7 +35,7 @@ function archiveScale(compactViewport: boolean) {
 
 function cardGeometry(index: number, progress: number, compactViewport: boolean) {
   const side = index % 2 === 0 ? 1 : -1
-  const deckX = (index - 2.5) * .11
+  const deckX = (index - PROJECT_CENTER) * .11
   const deckY = index * .72
   const deckScale = 1 - index * .013
   const cardStart = REVEAL_START + index * REVEAL_SLICE
@@ -43,7 +45,7 @@ function cardGeometry(index: number, progress: number, compactViewport: boolean)
   const openedRotate = side * (8 + index * .55)
 
   if (progress < FORMATION_START) {
-    if (local <= 0) return { x: deckX, y: deckY, scale: deckScale, rotate: (index - 2.5) * .35, opacity: 1, z: 20 - index, depth: 1 }
+    if (local <= 0) return { x: deckX, y: deckY, scale: deckScale, rotate: (index - PROJECT_CENTER) * .35, opacity: 1, z: 20 - index, depth: 1 }
     if (local < .5) {
       const lift = ease(local / .3)
       return { x: mix(deckX, side * 1.5, lift), y: mix(deckY, -2.5, lift), scale: mix(deckScale, 1.075, lift), rotate: mix(0, side * 1.8, lift), opacity: 1, z: 50, depth: 1 }
@@ -58,29 +60,29 @@ function cardGeometry(index: number, progress: number, compactViewport: boolean)
   const gather = ease(formation / .48)
   const expand = ease((formation - .48) / .52)
   const turn = progress < ORBIT_START ? 0 : getOrbitTurn(progress)
-  const angle = (90 + (index - turn) * 60) * Math.PI / 180
+  const angle = (90 + (index - turn) * ORBIT_ANGLE_STEP) * Math.PI / 180
   const orbitX = Math.cos(angle) * (compactViewport ? 36 : 31)
   const orbitY = Math.sin(angle) * (compactViewport ? 22 : 29)
-  const stackX = (index - 2.5) * .16
+  const stackX = (index - PROJECT_CENTER) * .16
   const stackY = index * .42
   let x = formation < .48 ? mix(openedX, stackX, gather) : mix(stackX, orbitX, expand)
   let y = formation < .48 ? mix(openedY, stackY, gather) : mix(stackY, orbitY, expand)
   let scale = formation < .48 ? mix(.72, .64, gather) : mix(.64, 1, expand)
   let opacity = 1
-  let rotate = formation < .48 ? mix(openedRotate, (index - 2.5) * .5, gather) : mix((index - 2.5) * .5, 0, expand)
+  let rotate = formation < .48 ? mix(openedRotate, (index - PROJECT_CENTER) * .5, gather) : mix((index - PROJECT_CENTER) * .5, 0, expand)
   let z = 20 - index
 
   if (progress > ARCHIVE_START) {
     const archiveGather = ease((progress - ARCHIVE_START) / .105)
     const previewHandoff = ease((progress - (ARCHIVE_START + .035)) / .055)
     // Gather onto the centred archive poster (OrbitHalo.css: --poster-y and --poster-scale).
-    const archiveX = (index - 2.5) * .14
-    const archiveY = (compactViewport ? -16 : -10) + (index - 2.5) * .48
+    const archiveX = (index - PROJECT_CENTER) * .14
+    const archiveY = (compactViewport ? -16 : -10) + (index - PROJECT_CENTER) * .48
     x = mix(orbitX, archiveX, archiveGather)
     y = mix(orbitY, archiveY, archiveGather)
     scale = mix(1, archiveScale(compactViewport), archiveGather)
     opacity = 1 - previewHandoff
-    rotate = mix(0, (index - 2.5) * .7, archiveGather)
+    rotate = mix(0, (index - PROJECT_CENTER) * .7, archiveGather)
     z = 20 - index
   }
   return { x, y, scale, rotate, opacity, z }
@@ -131,7 +133,7 @@ function ProjectPoster({ project, priority = false }: { project: Project; priori
 
 function StaticArchive() {
   return <section className="orbit-static section-frame section-block" id="selected-work" aria-labelledby="selected-work-title">
-    <div className="section-heading"><div><p className="eyebrow">01 / PROJECT ARCHIVE</p><h2 id="selected-work-title">Six projects.<br /><em>One evolving practice.</em></h2></div><Link className="text-link" to="/work">View all work <ArrowRight size={16} /></Link></div>
+    <div className="section-heading"><div><p className="eyebrow">01 / PROJECT ARCHIVE</p><h2 id="selected-work-title">{projects.length} projects.<br /><em>One evolving practice.</em></h2></div><Link className="text-link" to="/work">View all work <ArrowRight size={16} /></Link></div>
     <div className="orbit-static-grid">{projects.map((project) => <Link to={`/work/${project.slug}`} className="orbit-static-card" key={project.slug} aria-label={`View ${project.title} project`}><ProjectPoster project={project} /><div><strong>{project.title}</strong><p>{project.category}</p></div></Link>)}</div>
   </section>
 }
@@ -163,7 +165,7 @@ export function ProjectOrbitShowcase() {
         if (!screenshot.webp) return [screenshot.src]
         return [requestedPosterWidth <= 720 ? screenshot.webp.small : screenshot.webp.large]
       })
-      const directProjectEntry = ['#work', '#selected-work', '#projects'].includes(window.location.hash)
+      const directProjectEntry = ['#work', '#selected-work', '#selected-work-grid', '#projects'].includes(window.location.hash)
       prepareProjectPosters(posterSources, directProjectEntry ? posterSources.length : 2)
     })
     return () => { active = false }
@@ -229,14 +231,14 @@ export function ProjectOrbitShowcase() {
 
   return <section className={`project-orbit-section orbit-phase-${phase}`} id="selected-work" ref={sectionRef} aria-label="Animated project archive">
     <div className="project-orbit-sticky">
-      <div className="orbit-topline"><span><b>01</b>Project archive</span><span><em className="orbit-ticks" aria-hidden="true">{projects.map((project, index) => <i key={project.slug} className={index <= displayIndex ? 'is-lit' : ''} />)}</em><b>0{displayIndex + 1}</b> / 06 · Six selected projects</span></div>
+      <div className="orbit-topline"><span><b>01</b>Project archive</span><span><em className="orbit-ticks" aria-hidden="true">{projects.map((project, index) => <i key={project.slug} className={index <= displayIndex ? 'is-lit' : ''} />)}</em><b>0{displayIndex + 1}</b> / 0{projects.length} · {projects.length} selected projects</span></div>
       <motion.div className="orbit-progress" style={{ scaleX: progressScale }} />
       <div className="orbit-stage">
         {projects.map((project, index) => <OrbitCard ref={cardRefCallbacks[index]} key={project.slug} project={project} index={index} initialProgress={animationProgress.get()} compactViewport={compactViewport} active={(phase === 'reveal' || phase === 'orbit') && index === activeIndex} selected={phase === 'archive' && index === selectorIndex} />)}
       </div>
 
       <motion.div className="orbit-reveal-caption" style={{ opacity: revealOpacity, y: revealY }} aria-live="polite">
-        <span>OPENING 0{activeIndex + 1} / 06</span><strong>{activeProject.title}</strong><small>{activeProject.category}</small>
+        <span>OPENING 0{activeIndex + 1} / 0{projects.length}</span><strong>{activeProject.title}</strong><small>{activeProject.category}</small>
       </motion.div>
       <motion.div className="orbit-forming-label" style={{ opacity: formationOpacity }}><span>ALL PROJECTS OPENED</span><strong>FORMING THE ORBIT</strong></motion.div>
 
@@ -245,7 +247,7 @@ export function ProjectOrbitShowcase() {
         <motion.h3 key={`title-${activeIndex}`} {...focusEnter(.04)}>{activeProject.title}</motion.h3>
         <motion.p key={`summary-${activeIndex}`} {...focusEnter(.08)}>{activeProject.summary}</motion.p>
         {activeStack.length > 0 && <motion.ul key={`stack-${activeIndex}`} className="orbit-focus-stack" aria-label="Technologies" {...focusEnter(.12)}>{activeStack.map(item => <li key={item}>{item}</li>)}</motion.ul>}
-        <div className="orbit-focus-actions"><Link to={`/work/${activeProject.slug}`}>View project <ArrowRight size={15} /></Link><Link to="/work">All six projects</Link></div>
+        <div className="orbit-focus-actions"><Link to={`/work/${activeProject.slug}`}>View project <ArrowRight size={15} /></Link><Link to="/work">All {projects.length} projects</Link></div>
       </motion.aside>
 
       <motion.nav className="orbit-navigation" style={{ opacity: orbitUiOpacity, y: orbitUiY }} aria-label="Project orbit navigation">
@@ -264,12 +266,12 @@ export function ProjectOrbitShowcase() {
         <div className="orbit-archive-meta">
           <div className="orbit-archive-count">
             <button type="button" onClick={() => setSelectorIndex(Math.max(0, selectorIndex - 1))} disabled={selectorIndex === 0} aria-label="Previous project"><ChevronLeft size={16} /></button>
-            <span aria-live="polite"><b>0{selectorIndex + 1}</b> / 06<em> · {selectedProject.category}</em></span>
+            <span aria-live="polite"><b>0{selectorIndex + 1}</b> / 0{projects.length}<em> · {selectedProject.category}</em></span>
             <button type="button" onClick={() => setSelectorIndex(Math.min(projects.length - 1, selectorIndex + 1))} disabled={selectorIndex === projects.length - 1} aria-label="Next project"><ChevronRight size={16} /></button>
           </div>
           <h3>{selectedProject.title}</h3><p>{selectedProject.summary}</p>
           {selectedStack.length > 0 && <ul aria-label="Technologies">{selectedStack.map(item => <li key={item}>{item}</li>)}</ul>}
-          <div className="orbit-archive-actions"><Link to={`/work/${selectedProject.slug}`}>View case study <ArrowRight size={15} /></Link><Link to="/work">Explore complete archive <ArrowRight size={15} /></Link></div>
+          <div className="orbit-archive-actions"><Link to={`/work/${selectedProject.slug}`}>View case study <ArrowRight size={15} /></Link><Link to="/#selected-work-grid">See technical archive <ArrowRight size={15} /></Link></div>
         </div>
       </motion.div>
       <p className="orbit-scroll-note">{phase === 'reveal' ? 'SCROLL TO OPEN EACH PROJECT' : phase === 'form' ? 'THE DECK BECOMES AN ORBIT' : phase === 'archive' ? 'SELECT A PROJECT OR CONTINUE' : 'SCROLL OR USE NAVIGATION'} <span aria-hidden="true">↓</span></p>

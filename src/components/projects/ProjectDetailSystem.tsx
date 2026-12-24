@@ -1,6 +1,7 @@
-import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Download, ExternalLink } from 'lucide-react'
 import { Link } from 'react-router'
 import type { Project } from '../../data/projects'
+import { profile } from '../../data/profile'
 import './ProjectDetailSystem.css'
 
 const technologyLogos: Record<string, string> = {
@@ -22,15 +23,11 @@ const technologyLogos: Record<string, string> = {
 
 export function ProjectDetailSystem({
   project,
-  index,
   nextProject,
 }: {
   project: Project
-  index: number
   nextProject: Project
 }) {
-  const projectNumber = String(index + 1).padStart(2, '0')
-
   return (
     <article className={`project-detail-system project-detail--${project.moment}`}>
       <div className="project-detail-atmosphere" aria-hidden="true">
@@ -48,15 +45,32 @@ export function ProjectDetailSystem({
 
         <header className="project-detail-hero">
           <div className="project-detail-copy">
-            <p className="project-detail-kicker">
-              <span>Project {projectNumber}</span>
-              <span>{project.momentLabel}</span>
-            </p>
+            <p className="project-detail-kicker">{project.category}</p>
             <h1>{project.title}</h1>
-            <p className="project-detail-intro">{project.summary}</p>
-            <div className="project-detail-role">
-              <span>My role</span>
-              <strong>{project.role}</strong>
+            <div className="project-detail-intro">
+              <p>{project.summary}</p>
+              {project.sections && project.sections.length > 0 && (
+                <p className="project-detail-context">
+                  {project.sections.map((section) => section.body).join(' ')}
+                </p>
+              )}
+            </div>
+            <dl className="project-detail-role">
+              <div><dt>My role</dt><dd>{project.role}</dd></div>
+              {project.period && <div><dt>Timeline</dt><dd>{project.period}</dd></div>}
+              {project.scope && <div><dt>Scope</dt><dd>{project.scope}</dd></div>}
+            </dl>
+            <div className="project-detail-hero-links">
+              {project.liveUrl && (
+                <a className="project-detail-live-link" href={project.liveUrl} target="_blank" rel="noreferrer">
+                  Visit live project <ExternalLink aria-hidden="true" size={16} />
+                </a>
+              )}
+              {project.githubUrl && (
+                <a className="project-detail-live-link" href={project.githubUrl} target="_blank" rel="noreferrer">
+                  View repository <ExternalLink aria-hidden="true" size={16} />
+                </a>
+              )}
             </div>
           </div>
 
@@ -77,12 +91,6 @@ export function ProjectDetailSystem({
                   fetchPriority="high"
                 />
               </picture>
-              {project.liveUrl && (
-                <a className="project-detail-live-link" href={project.liveUrl} target="_blank" rel="noreferrer">
-                  Visit live project
-                  <ExternalLink aria-hidden="true" size={16} />
-                </a>
-              )}
             </figure>
           )}
         </header>
@@ -105,8 +113,7 @@ export function ProjectDetailSystem({
 
         <section className="project-detail-work" aria-labelledby="project-work-title">
           <div className="project-detail-work-heading">
-            <p>{project.category}</p>
-            <h2 id="project-work-title">What I worked on</h2>
+            <h2 id="project-work-title">My contribution</h2>
           </div>
           <div className="project-detail-contributions">
             {project.contributions.map((contribution) => (
@@ -120,17 +127,9 @@ export function ProjectDetailSystem({
 
         <footer className="project-detail-actions">
           <div className="project-detail-external-links">
-            {project.githubUrl && (
-              <a href={project.githubUrl} target="_blank" rel="noreferrer">
-                View repository
-                <ExternalLink aria-hidden="true" size={16} />
-              </a>
-            )}
-            {project.liveUrl && !project.screenshot && (
-              <a href={project.liveUrl} target="_blank" rel="noreferrer">
-                Visit live project
-                <ExternalLink aria-hidden="true" size={16} />
-              </a>
+            <Link to="/#contact">Get in touch <ArrowUpRight aria-hidden="true" size={16} /></Link>
+            {profile.resume && (
+              <a href={profile.resume} download>Download CV <Download aria-hidden="true" size={16} /></a>
             )}
           </div>
           <div className="project-detail-navigation">

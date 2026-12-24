@@ -49,7 +49,7 @@ export function Work() {
         <p className="work-archive-label">WORK / ARCHIVE</p>
         <div className="work-archive-intro">
           <h1>Selected Work</h1>
-          <p>Six projects across web development, interface design, testing, and collaborative software work.</p>
+          <p>Selected projects across web development, data science, interface design, testing, and collaborative software work.</p>
         </div>
       </header>
 

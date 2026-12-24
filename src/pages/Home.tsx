@@ -3,6 +3,7 @@ import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import { ProjectOrbitShowcase } from '../components/home/ProjectOrbitShowcase'
+import { SelectedWorkGrid } from '../components/home/SelectedWorkGrid'
 import { IntroLoader } from '../components/home/IntroLoader'
 import { WeatheredHorizonsPrototype } from '../components/home/WeatheredHorizonsPrototype'
 import { HeroSky } from '../components/home/HeroSky'
@@ -108,7 +109,7 @@ export function Home() {
 
           {/* Refined Magnetic Actions */}
           <div className="reference-actions">
-            <Link className="curated-primary-btn" to="/#work">
+            <Link className="curated-primary-btn" to="/#selected-work-grid">
               <span>Explore Selected Work</span>
               <span className="btn-arrow-wrap">
                 <ArrowDownRight size={17} />
@@ -142,6 +143,8 @@ export function Home() {
       <div id="work" className="section-lift section-lift-projects">
         <ProjectOrbitShowcase />
       </div>
+
+      <SelectedWorkGrid />
 
       <WeatheredHorizonsPrototype />
 

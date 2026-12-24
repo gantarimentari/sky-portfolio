@@ -11,19 +11,8 @@ export function ProjectDetail() {
 
   if (!project) return <NotFound />
 
-  const skyMomentOrder = [
-    'sift',
-    'apd-detection',
-    'fanina-company-profile',
-    'placelog',
-    'career-fit-ai',
-    'dont-forget-sleep',
-  ]
-  const orderedProjects = skyMomentOrder
-    .map((projectSlug) => projects.find((item) => item.slug === projectSlug))
-    .filter((item): item is (typeof projects)[number] => Boolean(item))
-  const index = orderedProjects.findIndex((item) => item.slug === project.slug)
-  const nextProject = orderedProjects[(index + 1) % orderedProjects.length]
+  const index = projects.indexOf(project)
+  const nextProject = projects[(index + 1) % projects.length]
 
-  return <ProjectDetailSystem project={project} index={index} nextProject={nextProject} />
+  return <ProjectDetailSystem project={project} nextProject={nextProject} />
 }
